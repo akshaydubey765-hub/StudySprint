@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="StudySprint is a local-first study companion for focused sessions, daily goals and visible progress." />
+  <meta name="theme-color" content="#05060d" />
+  <meta name="color-scheme" content="dark" />
+  <title>StudySprint — Focus, made visible</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    document.documentElement.classList.add('js');
+    if (window.location.protocol === 'file:') {
+      document.documentElement.classList.add('file-protocol');
+      window.addEventListener('DOMContentLoaded', () => {
+        const notice = document.getElementById('file-protocol-notice');
+        if (notice) notice.hidden = false;
+      });
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <div class="protocol-notice" id="file-protocol-notice" hidden>
+    <div class="protocol-notice__card">
+      <img src="assets/logo.svg" width="44" height="44" alt="" />
+      <span class="chip chip--accent">Local server required</span>
+      <h2>StudySprint needs its local server.</h2>
+      <p>Browsers block JavaScript modules when this page is opened directly from a folder. Double-click <code>start.bat</code> in the StudySprint folder to launch the app.</p>
+      <a class="btn btn--primary btn--md" href="http://localhost:4173/">Open StudySprint</a>
+      <small>Or run <code>python -m http.server 4173</code> inside the project folder.</small>
+    </div>
+  </div>
+
+  <div class="ambient" aria-hidden="true">
+    <div class="ambient__grid"></div>
+    <span class="aurora aurora--violet"></span>
+    <span class="aurora aurora--blue"></span>
+    <span class="aurora aurora--pink"></span>
+    <span class="orb orb--one"></span>
+    <span class="orb orb--two"></span>
+    <span class="orb orb--three"></span>
+    <span class="orb orb--four"></span>
+    <div class="ambient__pointer" id="ambient-pointer"></div>
+    <span class="ambient__grain"></span>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-container">
+      <nav class="nav" id="primary-nav" aria-label="Primary navigation">
+        <a class="brand" href="#overview" data-section-link="overview" aria-label="StudySprint home">
+          <img src="assets/logo.svg" width="36" height="36" alt="" />
+          <span class="brand__word">Study<span>Sprint</span></span>
+        </a>
+
+        <div class="nav__links" id="primary-navigation">
+          <a class="nav__link" href="#overview" data-section-link="overview">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Overview</span>
+          </a>
+          <a class="nav__link" href="#analytics" data-section-link="analytics">
+            <i data-lucide="chart-no-axes-column" aria-hidden="true"></i><span>Analytics</span>
+          </a>
+          <a class="nav__link" href="#history" data-section-link="history">
+            <i data-lucide="history" aria-hidden="true"></i><span>History</span>
+          </a>
+          <a class="nav__link" href="#settings" data-section-link="settings">
+            <i data-lucide="settings" aria-hidden="true"></i><span>Settings</span>
+          </a>
+        </div>
+
+        <div class="nav__actions">
+          <button class="btn btn--primary btn--sm nav__add" type="button" data-action="add-session" aria-label="Add Session">
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span class="nav__add-full">Add Session</span>
+            <span class="nav__add-short">Add</span>
+          </button>
+          <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation">
+            <i class="nav__icon-open" data-lucide="menu" aria-hidden="true"></i>
+            <i class="nav__icon-close" data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container app-main" id="main-content">
+    <section class="app-section is-active" id="overview" data-section="overview" aria-labelledby="overview-title">
+      <div class="hero">
+        <div class="hero__copy">
+          <div class="eyebrow reveal">
+            <span class="pulse-dot"></span>
+            <span>Focus OS</span>
+            <span class="eyebrow__divider"></span>
+            <span id="today-date">Today</span>
+          </div>
+          <h1 class="hero__title" id="overview-title">
+            <span class="hero__line">
+              <span class="hero__word" style="--i: 0">Turn</span>
+              <span class="hero__word" style="--i: 1">intention</span>
+            </span>
+            <span class="hero__line">
+              <span class="hero__word" style="--i: 2">into</span>
+              <span class="hero__word text-gradient" style="--i: 3">momentum.</span>
+            </span>
+          </h1>
+          <p class="hero__lede reveal">
+            Plan focused study sprints, protect your attention and watch small efforts
+            compound into real progress — all in one calm, local-first workspace.
+          </p>
+          <div class="hero__actions reveal">
+            <button class="btn btn--primary btn--lg btn--glow" type="button" data-action="add-session">
+              Start a focus session <i data-lucide="arrow-up-right" aria-hidden="true"></i>
+            </button>
+            <a class="btn btn--secondary btn--lg" href="#analytics" data-section-link="analytics">
+              Explore analytics <i data-lucide="arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <ul class="hero__assurance reveal">
+            <li><i data-lucide="lock-keyhole" aria-hidden="true"></i> Local-first by design</li>
+            <li><i data-lucide="sparkles" aria-hidden="true"></i> Zero setup</li>
+            <li><i data-lucide="shield-check" aria-hidden="true"></i> No account needed</li>
+          </ul>
+        </div>
+
+        <aside class="hero-preview reveal" aria-label="Weekly study summary">
+          <div class="hero-preview__glow" aria-hidden="true"></div>
+          <header class="hero-preview__header">
+            <span class="status-label"><span class="pulse-dot"></span>This week</span>
+            <span class="chip chip--accent" id="hero-sample-chip" hidden>Sample</span>
+            <span class="hero-preview__time" id="live-time">--:--</span>
+          </header>
+
+          <div class="hero-preview__main">
+            <div class="hero-ring">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <defs>
+                  <linearGradient id="hero-ring-gradient" x1="20" y1="30" x2="180" y2="170" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#C4B5FD" />
+                    <stop offset=".5" stop-color="#8B5CF6" />
+                    <stop offset="1" stop-color="#3B82F6" />
+                  </linearGradient>
+                </defs>
+                <circle class="hero-ring__orbit" cx="100" cy="100" r="94" />
+                <circle class="hero-ring__track" cx="100" cy="100" r="76" />
+                <circle class="hero-ring__value" id="hero-progress-ring" cx="100" cy="100" r="76" />
+              </svg>
+              <div class="hero-ring__content">
+                <span>Weekly goal</span>
+                <strong><span id="hero-progress-percent">0</span><small>%</small></strong>
+                <small id="hero-progress-goal">0 of 0 min</small>
+              </div>
+            </div>
+
+            <div class="hero-preview__numbers">
+              <div>
+                <span>Focused this week</span>
+                <strong id="hero-total-time">0h 0m</strong>
+              </div>
+              <div>
+                <span>Current streak</span>
+                <strong><span id="hero-streak">0</span> days</strong>
+              </div>
+            </div>
+          </div>
+
+          <footer class="hero-preview__footer">
+            <div>
+              <span>Top subject</span>
+              <strong id="hero-top-subject">—</strong>
+            </div>
+            <div>
+              <span>Sessions</span>
+              <strong id="hero-session-count">0</strong>
+            </div>
+            <span class="hero-preview__spark" aria-hidden="true"><i data-lucide="sparkles"></i></span>
+          </footer>
+        </aside>
+      </div>
+
+      <div class="demo-notice reveal" id="demo-notice" hidden>
+        <i data-lucide="sparkles" aria-hidden="true"></i>
+        <p><strong>Sample preview.</strong> These fictional sessions show how StudySprint works. Your first saved session replaces them.</p>
+      </div>
+
+      <div class="stats-grid" aria-label="Study overview">
+        <article class="stat-card reveal" style="--accent: 167, 139, 250">
+          <div class="stat-card__top">
+            <span class="stat-card__icon"><i data-lucide="timer" aria-hidden="true"></i></span>
+            <span class="stat-card__tag">All time</span>
+          </div>
+          <div class="stat-card__value"><span id="stat-total-hours">0</span><span>h</span></div>
+          <div class="stat-card__foot"><span>Total study hours</span><span id="stat-total-sessions">0 sessions</span></div>
+        </article>
+
+        <article class="stat-card reveal" style="--accent: 96, 165, 250">
+          <div class="stat-card__top">
+            <span class="stat-card__icon"><i data-lucide="target" aria-hidden="true"></i></span>
+            <span class="stat-card__tag">This week</span>
+          </div>
+          <div class="stat-card__value"><span id="stat-weekly-percent">0</span><span>%</span></div>
+          <div class="stat-card__foot"><span>Weekly progress</span><span id="stat-weekly-minutes">0 / 0 min</span></div>
+          <div class="stat-progress" aria-hidden="true"><span id="stat-weekly-bar"></span></div>
+        </article>
+
+        <article class="stat-card reveal" style="--accent: 94, 234, 212">
+          <div class="stat-card__top">
+            <span class="stat-card__icon"><i data-lucide="layers-3" aria-hidden="true"></i></span>
+            <span class="stat-card__tag">Last 14 days</span>
+          </div>
+          <div class="stat-card__value"><span id="stat-active-subjects">0</span><span>subjects</span></div>
+          <div class="stat-card__foot"><span>Active subjects</span><span id="stat-active-subject-hint">No recent study</span></div>
+        </article>
+
+        <article class="stat-card reveal" style="--accent: 244, 114, 182">
+          <div class="stat-card__top">
+            <span class="stat-card__icon"><i data-lucide="flame" aria-hidden="true"></i></span>
+            <span class="stat-card__tag">Current</span>
+          </div>
+          <div class="stat-card__value"><span id="stat-streak">0</span><span>days</span></div>
+          <div class="stat-card__foot"><span>Study streak</span><span id="stat-best-streak">Best 0 days</span></div>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel chart-panel weekly-panel reveal">
+          <header class="panel__header">
+            <div>
+              <span class="panel__eyebrow">Weekly activity</span>
+              <h2>Your focus rhythm</h2>
+            </div>
+            <span class="chip" id="weekly-range">This week</span>
+          </header>
+          <div class="chart-wrap chart-wrap--weekly">
+            <canvas id="weeklyChart" role="img" aria-label="Weekly focus minutes chart"></canvas>
+            <div class="chart-empty" id="weekly-chart-empty" hidden>
+              <span class="empty-icon"><i data-lucide="activity" aria-hidden="true"></i></span>
+              <strong>No activity yet</strong>
+              <p>Your weekly rhythm appears after your first session.</p>
+            </div>
+          </div>
+          <footer class="panel__footer">
+            <span><span class="legend__dot"></span>Focus minutes</span>
+            <span id="weekly-total">0 min this week</span>
+          </footer>
+        </article>
+
+        <article class="panel distribution-panel reveal">
+          <header class="panel__header">
+            <div>
+              <span class="panel__eyebrow">Subject mix</span>
+              <h2>Where your time goes</h2>
+            </div>
+            <span class="chip" id="subject-count">0 subjects</span>
+          </header>
+          <div class="donut-wrap">
+            <canvas id="subjectChart" role="img" aria-label="Subject distribution chart"></canvas>
+            <div class="donut-center" aria-hidden="true">
+              <strong id="subject-donut-total">0h</strong>
+              <span id="subject-donut-label">total focus</span>
+            </div>
+            <div class="chart-empty chart-empty--compact" id="subject-chart-empty" hidden>
+              <span class="empty-icon empty-icon--sm"><i data-lucide="pie-chart" aria-hidden="true"></i></span>
+              <p>No subject data yet.</p>
+            </div>
+          </div>
+          <ul class="subject-legend" id="subject-legend"></ul>
+        </article>
+
+        <article class="panel weakest-panel reveal" aria-labelledby="weakest-title">
+          <header class="panel__header">
+            <div>
+              <span class="panel__eyebrow">Focus gap</span>
+              <h2 id="weakest-title">Weakest subject</h2>
+            </div>
+            <span class="chip chip--warning" id="weakest-chip"><i data-lucide="triangle-alert" aria-hidden="true"></i>Needs attention</span>
+          </header>
+          <div id="weakest-content">
+            <div class="weakest-subject">
+              <span class="subject-mark" id="weakest-mark">—</span>
+              <div>
+                <h3 id="weakest-name">Not enough data</h3>
+                <p id="weakest-meta">Log a few sessions to reveal your focus gap.</p>
+              </div>
+            </div>
+            <div class="confidence-meter">
+              <div class="confidence-meter__top"><span>Average confidence</span><strong id="weakest-score">— / 5</strong></div>
+              <div class="confidence-bar"><span id="weakest-bar"></span></div>
+            </div>
+            <p class="weakest-tip" id="weakest-tip">A little deliberate practice turns a weak spot into a strength.</p>
+          </div>
+          <button class="btn btn--secondary btn--sm weakest-cta" type="button" id="weakest-cta" data-action="add-session">
+            Plan a session <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </button>
+        </article>
+
+        <article class="panel alerts-panel reveal">
+          <header class="panel__header">
+            <div>
+              <span class="panel__eyebrow">Smart alerts</span>
+              <h2>What deserves your attention</h2>
+            </div>
+            <span class="chip chip--live"><span class="pulse-dot"></span>Live</span>
+          </header>
+          <div class="alerts-list" id="smart-alerts" aria-live="polite"></div>
+        </article>
+
+        <article class="panel recent-panel reveal">
+          <header class="panel__header">
+            <div>
+              <span class="panel__eyebrow">Recent activity</span>
+              <h2>Latest study sessions</h2>
+            </div>
+            <a class="text-link" href="#history" data-section-link="history">View history <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+          </header>
+          <div class="recent-list" id="recent-sessions"></div>
+          <p class="recent-empty" id="recent-empty" hidden>No sessions yet. Your latest study sprints will appear here.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="app-section" id="analytics" data-section="analytics" aria-labelledby="analytics-title" hidden>
+      <header class="section-heading">
+        <div>
+          <span class="eyebrow"><span class="pulse-dot"></span>Analytics</span>
+          <h2 id="analytics-title">See the shape of your focus.</h2>
+          <p>Every session becomes a signal. Understand when you focus best, where your time goes and which subject needs a little more attention.</p>
+        </div>
+        <span class="chip chip--accent" id="analytics-badge"><i data-lucide="bar-chart-3" aria-hidden="true"></i>Awaiting data</span>
+      </header>
+
+      <div class="mini-metrics">
+        <article class="mini-metric panel reveal">
+          <span class="mini-metric__icon"><i data-lucide="clock-3" aria-hidden="true"></i></span>
+          <span>Average session</span>
+          <strong id="analytics-avg-session">—</strong>
+          <small id="analytics-avg-session-note">No sessions yet</small>
+        </article>
+        <article class="mini-metric panel reveal">
+          <span class="mini-metric__icon"><i data-lucide="calendar-check" aria-hidden="true"></i></span>
+          <span>Best focus day</span>
+          <strong id="analytics-best-day">—</strong>
+          <small id="analytics-best-day-note">No sessions yet</small>
+        </article>
+        <article class="mini-metric panel reveal">
+          <span class="mini-metric__icon"><i data-lucide="gauge" aria-hidden="true"></i></span>
+          <span>Average confidence</span>
+          <strong id="analytics-avg-confidence">—</strong>
+          <small id="analytics-confidence-note">No sessions yet</small>
+        </article>
+        <article class="mini-metric panel reveal">
+          <span class="mini-metric__icon"><i data-lucide="trophy" aria-hidden="true"></i></span>
+          <span>Strongest subject</span>
+          <strong id="analytics-strongest">—</strong>
+          <small id="analytics-strongest-note">No sessions yet</small>
+        </article>
+      </div>
+
+      <div class="analytics-grid">
+        <article class="panel analytics-chart reveal">
+          <header class="panel__header">
+            <div>
+              <span class="panel__eyebrow">Focus trend</span>
+              <h2>Your momentum over time</h2>
+            </div>
+            <span class="chip">Last 14 days</span>
+          </header>
+          <div class="chart-wrap chart-wrap--analytics">
+            <canvas id="trendChart" role="img" aria-label="Focus minutes over the last 14 days"></canvas>
+            <div class="chart-empty" id="trend-chart-empty" hidden>
+              <span class="empty-icon"><i data-lucide="chart-spline" aria-hidden="true"></i></span>
+              <strong>Your first trend is waiting</strong>
+              <p>Add a session and your focus curve will begin here.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel analytics-chart reveal">
+          <header class="panel__header">
+            <div>
+              <span class="panel__eyebrow">Confidence</span>
+              <h2>Subject confidence</h2>
+            </div>
+            <span class="chip">Average / 5</span>
+          </header>
+          <div class="chart-wrap chart-wrap--analytics">
+            <canvas id="confidenceChart" role="img" aria-label="Average confidence by subject"></canvas>
+            <div class="chart-empty" id="confidence-chart-empty" hidden>
+              <span class="empty-icon"><i data-lucide="brain" aria-hidden="true"></i></span>
+              <strong>No confidence signals yet</strong>
+              <p>Rate a session to start seeing subject-level confidence.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <aside class="insight-strip panel reveal" id="analytics-insight">
+        <span class="insight-strip__icon"><i data-lucide="lightbulb" aria-hidden="true"></i></span>
+        <div>
+          <strong>Your next best move</strong>
+          <p>Add a session to unlock a personal recommendation.</p>
+        </div>
+        <span class="chip" id="analytics-insight-chip">Learning begins with session one</span>
+      </aside>
+    </section>
+
+    <section class="app-section" id="history" data-section="history" aria-labelledby="history-title" hidden>
+      <header class="section-heading">
+        <div>
+          <span class="eyebrow"><span class="pulse-dot"></span>History</span>
+          <h2 id="history-title">Your study story, session by session.</h2>
+          <p>A clear record of the time you invested — kept private and stored on this device.</p>
+        </div>
+        <button class="btn btn--primary btn--md btn--glow" type="button" data-action="add-session">
+          <i data-lucide="plus" aria-hidden="true"></i>Add session
+        </button>
+      </header>
+
+      <div class="history-toolbar panel reveal">
+        <div class="history-toolbar__top">
+          <label class="search-field" for="history-search">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <input type="search" id="history-search" placeholder="Search by subject..." autocomplete="off" aria-label="Search sessions by subject" aria-controls="history-list" />
+          </label>
+          <span class="history-count" id="history-count" aria-live="polite">0 sessions</span>
+        </div>
+        <div class="history-filters">
+          <label class="filter-field" for="history-subject">
+            <span>Subject</span>
+            <select id="history-subject">
+              <option value="all">All subjects</option>
+            </select>
+          </label>
+          <label class="filter-field" for="history-from">
+            <span>From</span>
+            <input type="date" id="history-from" />
+          </label>
+          <label class="filter-field" for="history-to">
+            <span>To</span>
+            <input type="date" id="history-to" />
+          </label>
+          <button class="btn btn--ghost btn--sm clear-filters" type="button" id="clear-filters" disabled>
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>Clear
+          </button>
+        </div>
+      </div>
+
+      <ul class="history-list" id="history-list" aria-live="polite"></ul>
+
+      <div class="empty-state panel" id="history-empty" hidden>
+        <span class="empty-icon"><i data-lucide="book-open" aria-hidden="true"></i></span>
+        <h3 id="history-empty-title">Your study story starts with one session.</h3>
+        <p id="history-empty-text">Complete a focused sprint and it will appear here with its date, duration and confidence rating.</p>
+        <div class="empty-state__actions">
+          <button class="btn btn--secondary btn--md" type="button" data-action="add-session" id="history-empty-add">
+            Add your first session <i data-lucide="arrow-right" aria-hidden="true"></i>
+          </button>
+          <button class="btn btn--ghost btn--md" type="button" id="history-empty-clear" hidden>
+            Clear filters <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <p class="privacy-note"><i data-lucide="lock-keyhole" aria-hidden="true"></i>Your history stays in this browser. Nothing is uploaded.</p>
+    </section>
+
+    <section class="app-section" id="settings" data-section="settings" aria-labelledby="settings-title" hidden>
+      <header class="section-heading">
+        <div>
+          <span class="eyebrow"><span class="pulse-dot"></span>Settings</span>
+          <h2 id="settings-title">A workspace shaped around you.</h2>
+          <p>Simple defaults, a focused interface and complete ownership of your study data.</p>
+        </div>
+        <span class="chip"><i data-lucide="shield-check" aria-hidden="true"></i>Private by default</span>
+      </header>
+
+      <div class="settings-grid">
+        <article class="panel settings-card reveal">
+          <header class="settings-card__header">
+            <span class="settings-card__icon"><i data-lucide="user-round" aria-hidden="true"></i></span>
+            <div><span class="panel__eyebrow">Profile</span><h3>Your study identity</h3></div>
+          </header>
+          <div class="profile-block">
+            <span class="profile-avatar"><i data-lucide="user-round" aria-hidden="true"></i></span>
+            <div><strong>Learner</strong><p>Local study profile</p></div>
+            <span class="chip chip--accent">On device</span>
+          </div>
+          <dl class="settings-list">
+            <div><dt>Display name</dt><dd>Learner</dd></div>
+            <div><dt>Daily focus goal</dt><dd>120 minutes</dd></div>
+            <div><dt>Study mode</dt><dd>Deep focus</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel settings-card reveal">
+          <header class="settings-card__header">
+            <span class="settings-card__icon settings-card__icon--blue"><i data-lucide="palette" aria-hidden="true"></i></span>
+            <div><span class="panel__eyebrow">Appearance</span><h3>The StudySprint atmosphere</h3></div>
+          </header>
+          <div class="theme-preview" aria-hidden="true">
+            <span class="theme-preview__glow"></span>
+            <span class="theme-preview__line"></span>
+            <span class="theme-preview__line theme-preview__line--short"></span>
+            <span class="theme-preview__card"></span>
+          </div>
+          <dl class="settings-list">
+            <div><dt>Theme</dt><dd><span class="swatch swatch--dark"></span>Midnight</dd></div>
+            <div><dt>Accent</dt><dd><span class="accent-swatches"><i></i><i></i><i></i></span>Electric violet</dd></div>
+            <div><dt>Ambient motion</dt><dd>Respects device settings</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel settings-card reveal">
+          <header class="settings-card__header">
+            <span class="settings-card__icon settings-card__icon--cyan"><i data-lucide="database" aria-hidden="true"></i></span>
+            <div><span class="panel__eyebrow">Data & privacy</span><h3>Yours, and yours alone</h3></div>
+          </header>
+          <div class="privacy-highlight">
+            <i data-lucide="hard-drive" aria-hidden="true"></i>
+            <div><strong>Local-first by design</strong><p>Your sessions never leave this browser.</p></div>
+          </div>
+          <dl class="settings-list">
+            <div><dt>Sessions stored</dt><dd id="settings-session-count">0</dd></div>
+            <div><dt>Storage</dt><dd>LocalStorage</dd></div>
+            <div><dt>Account required</dt><dd>No</dd></div>
+          </dl>
+        </article>
+
+        <article class="panel settings-card about-card reveal">
+          <header class="settings-card__header">
+            <span class="settings-card__icon settings-card__icon--pink"><i data-lucide="sparkles" aria-hidden="true"></i></span>
+            <div><span class="panel__eyebrow">About</span><h3>Built for focused minds</h3></div>
+          </header>
+          <p>StudySprint turns small, intentional study sessions into a clear picture of your progress.</p>
+          <div class="about-card__meta">
+            <span>Version 2.0</span>
+            <span>Core workspace</span>
+          </div>
+          <div class="about-card__brand">
+            <img src="assets/logo.svg" width="30" height="30" alt="" />
+            <span>StudySprint</span>
+            <span class="chip"><i data-lucide="heart" aria-hidden="true"></i>Made for focus</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer container">
+    <div class="site-footer__brand">
+      <img src="assets/logo.svg" width="28" height="28" alt="" />
+      <span>StudySprint</span>
+      <small>Focus, made visible.</small>
+    </div>
+    <div class="site-footer__meta">
+      <span><span class="status-dot"></span>Local-first</span>
+      <span>© <span data-year>2026</span> StudySprint</span>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="session-modal" aria-labelledby="session-modal-title" aria-describedby="session-modal-subtitle">
+    <form class="modal__panel session-form" id="session-form" novalidate>
+      <input type="hidden" id="session-id" name="id" />
+      <header class="modal__header">
+        <div>
+          <span class="eyebrow"><span class="pulse-dot"></span>Study session</span>
+          <h2 id="session-modal-title">Add a session</h2>
+          <p id="session-modal-subtitle">Log the time you invested and how confident you felt. All fields are required.</p>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close dialog">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <div class="modal__body">
+        <div class="form-grid">
+          <div class="field" id="field-date">
+            <label for="session-date">Date</label>
+            <div class="input-shell">
+              <i data-lucide="calendar-days" aria-hidden="true"></i>
+              <input type="date" id="session-date" name="date" required aria-describedby="date-error" />
+            </div>
+            <p class="field__error" id="date-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field" id="field-subject">
+            <label for="session-subject">Subject</label>
+            <div class="input-shell">
+              <i data-lucide="book-open" aria-hidden="true"></i>
+              <input type="text" id="session-subject" name="subject" list="subject-suggestions" placeholder="e.g. Mathematics" maxlength="60" autocomplete="off" required aria-describedby="subject-error" />
+            </div>
+            <p class="field__error" id="subject-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field" id="field-minutes">
+            <label for="session-minutes">Minutes studied</label>
+            <div class="input-shell">
+              <i data-lucide="timer" aria-hidden="true"></i>
+              <input type="number" id="session-minutes" name="minutes" min="1" max="1440" step="1" inputmode="numeric" placeholder="e.g. 45" required aria-describedby="minutes-error" />
+            </div>
+            <p class="field__error" id="minutes-error" role="alert" hidden></p>
+          </div>
+
+          <fieldset class="field field--confidence" id="field-confidence" aria-required="true" aria-describedby="confidence-hint confidence-error">
+            <legend>Confidence rating</legend>
+            <div class="confidence-options">
+              <label class="confidence-option">
+                <input type="radio" name="confidence" value="1" />
+                <span class="confidence-option__number">1</span>
+                <span class="confidence-option__label">Low</span>
+              </label>
+              <label class="confidence-option">
+                <input type="radio" name="confidence" value="2" />
+                <span class="confidence-option__number">2</span>
+                <span class="confidence-option__label">Shaky</span>
+              </label>
+              <label class="confidence-option">
+                <input type="radio" name="confidence" value="3" />
+                <span class="confidence-option__number">3</span>
+                <span class="confidence-option__label">Okay</span>
+              </label>
+              <label class="confidence-option">
+                <input type="radio" name="confidence" value="4" />
+                <span class="confidence-option__number">4</span>
+                <span class="confidence-option__label">Good</span>
+              </label>
+              <label class="confidence-option">
+                <input type="radio" name="confidence" value="5" />
+                <span class="confidence-option__number">5</span>
+                <span class="confidence-option__label">Strong</span>
+              </label>
+            </div>
+            <p class="field__hint" id="confidence-hint">How well did you understand the material?</p>
+            <p class="field__error" id="confidence-error" role="alert" hidden></p>
+          </fieldset>
+        </div>
+
+        <p class="form-error" id="session-form-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="modal__footer">
+        <button class="btn btn--secondary btn--md" type="button" data-close-dialog>Cancel</button>
+        <button class="btn btn--primary btn--md" type="submit" id="session-save">
+          <i data-lucide="check" aria-hidden="true"></i>
+          <span id="session-save-label">Save session</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="modal modal--confirm" id="confirm-modal" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal__panel modal__panel--confirm">
+      <span class="confirm-icon"><i data-lucide="trash-2" aria-hidden="true"></i></span>
+      <h2 id="confirm-title">Delete this session?</h2>
+      <p id="confirm-message">This action cannot be undone.</p>
+      <div class="modal__footer">
+        <button class="btn btn--secondary btn--md" type="button" data-close-dialog>Keep it</button>
+        <button class="btn btn--danger btn--md" type="button" id="confirm-delete">
+          <i data-lucide="trash-2" aria-hidden="true"></i>Delete session
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <datalist id="subject-suggestions"></datalist>
+
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>

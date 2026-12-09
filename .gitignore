@@ -1,0 +1,14 @@
+# OS and editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Local tooling
+node_modules/
+.vercel/
+
+# Local environment files (never commit secrets)
+.env
+.env.*
+!.env.example
